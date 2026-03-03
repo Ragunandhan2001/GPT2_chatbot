@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ragu-GPT</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0d1eda;
+            color: white;
+            display: flex;
+            justify-content: center;
+        }
+
+        .chat-container {
+            width: 600px;
+            margin-top: 40px;
+        }
+
+        .messages {
+            height: 400px;
+            overflow-y: auto;
+            background: #444654;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .user {
+            text-align: right;
+            margin: 10px 0;
+        }
+
+        .bot {
+            text-align: left;
+            margin: 10px 0;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<div class="chat-container">
+    <h2>🤖 Ragu-GPT</h2>
+    <div class="messages" id="messages"></div>
+
+    <input type="text" id="userInput" placeholder="Type a message..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+async function sendMessage() {
+
+    const input = document.getElementById("userInput");
+    const message = input.value;
+
+    if (!message) return;
+
+    const messagesDiv = document.getElementById("messages");
+
+    // Show user message
+    messagesDiv.innerHTML += `<div class="user"><b>You:</b> ${message}</div>`;
+
+    input.value = "";
+
+    const response = await fetch("http://127.0.0.1:8000/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    });
+
+    const data = await response.json();
+
+    // Show bot response
+    messagesDiv.innerHTML += `<div class="bot"><b>Bot:</b> ${data.response}</div>`;
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+</script>
+
+</body>
+</html>
